@@ -44,20 +44,16 @@ jobs:
               (Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe')
             )
             $iscc = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
-            $supported = $false
-            if ($iscc) {
-              $version = [version](Get-Item -LiteralPath $iscc).VersionInfo.ProductVersion
-              $supported = $version -ge [version]'6.7'
-              Write-Host "Found Inno Setup $version at $iscc"
-            }
-            if (-not $supported) {
-              Write-Host 'Inno Setup 6.7+ not found. Installing Inno Setup 6.7.1 with Chocolatey...'
+            if (-not $iscc) {
+              Write-Host 'Inno Setup was not found. Installing Inno Setup 6.7.1 with Chocolatey...'
               choco install innosetup --version=6.7.1 -y --no-progress
               $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
               if (-not (Test-Path -LiteralPath $iscc)) {
                 throw "Inno Setup was installed but ISCC.exe was not found at $iscc"
               }
             }
+            Write-Host "Using ISCC: $iscc"
+            Write-Host "ISCC file version: $((Get-Item -LiteralPath $iscc).VersionInfo.FileVersion)"
             & ./AuroraTweaks.Installer/build-installer.ps1 -SkipPublish -IsccPath $iscc
           } catch {
             $message = ($_.Exception.Message -replace "`r?`n", ' | ')

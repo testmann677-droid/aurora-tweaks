@@ -87,12 +87,18 @@ if ([string]::IsNullOrWhiteSpace($IsccPath) -or -not (Test-Path -LiteralPath $Is
 }
 
 # The script uses WizardBackColor and the built-in dark wizard, added in Inno Setup 6.7.
+# Some CI images ship ISCC.exe without version metadata (ProductVersion 0.0.0.0). In that
+# case, continue and let ISCC validate the script: an older compiler will reject the
+# 6.7-only directives with a clear error.
 $versionText = (Get-Item -LiteralPath $IsccPath).VersionInfo.ProductVersion
 if ($versionText -and $versionText -match '^(\d+)\.(\d+)') {
     $major = [int]$Matches[1]
     $minor = [int]$Matches[2]
-    if ($major -lt 6 -or ($major -eq 6 -and $minor -lt 7)) {
+    if ($major -ge 1 -and ($major -lt 6 -or ($major -eq 6 -and $minor -lt 7))) {
         throw "Inno Setup 6.7 or newer is required for dark mode and WizardBackColor. Found $versionText at $IsccPath."
+    }
+    if ($major -eq 0) {
+        Write-Host "ISCC.exe has no usable version metadata (reported $versionText); continuing and letting ISCC validate the script."
     }
 }
 
