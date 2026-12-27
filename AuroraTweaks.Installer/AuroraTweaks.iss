@@ -133,13 +133,9 @@ begin
   WizardForm.ComponentsList.Color := $00141414;
   WizardForm.ComponentsList.Font.Color := clWhite;
 
-  WizardForm.NextButton.Color := $00141414;
   WizardForm.NextButton.Font.Color := clWhite;
-  WizardForm.BackButton.Color := $00141414;
   WizardForm.BackButton.Font.Color := clWhite;
-  WizardForm.CancelButton.Color := $00141414;
   WizardForm.CancelButton.Font.Color := clWhite;
-  WizardForm.DirBrowseButton.Color := $00141414;
   WizardForm.DirBrowseButton.Font.Color := clWhite;
 end;
 
