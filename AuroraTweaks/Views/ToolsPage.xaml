@@ -1,0 +1,145 @@
+<UserControl x:Class="AuroraTweaks.Views.ToolsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="1200">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="28,22,28,24">
+            <!-- Header -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitleStyle}" MaxWidth="770" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Create restore point" Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding CreateRestorePointCommand}" VerticalAlignment="Top" Margin="16,4,0,0" />
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.1*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Maintenance tools -->
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Restore and recovery" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="System Restore allows one checkpoint per day. Registry backups are written before each first write in fallback mode." Style="{StaticResource BodyTextStyle}" FontSize="12" Margin="0,4,0,12" />
+                            <WrapPanel>
+                                <Button Content="Revert all applied tweaks" Style="{StaticResource GhostButtonStyle}" Command="{Binding RevertAllCommand}" Margin="0,0,8,8" />
+                                <Button Content="Export system report" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ExportReportCommand}" Margin="0,0,8,8" />
+                            </WrapPanel>
+                            <TextBlock Text="Last report:" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,6,0,2"
+                                       Visibility="{Binding ReportPath, Converter={StaticResource NotEmptyToVis}}" />
+                            <TextBlock Text="{Binding ReportPath}" FontFamily="Consolas, Cascadia Mono" FontSize="11" Foreground="{StaticResource TextSecondary}"
+                                       TextWrapping="Wrap" Visibility="{Binding ReportPath, Converter={StaticResource NotEmptyToVis}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Benchmark" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="A quick local check of single-thread math and memory copy speed. It does not upload anything." Style="{StaticResource BodyTextStyle}" FontSize="12" Margin="0,4,0,10" />
+                            <Button Content="{Binding BenchmarkButtonLabel}" Style="{StaticResource GhostButtonStyle}" Command="{Binding BenchmarkCommand}" HorizontalAlignment="Left" MinWidth="132" />
+                            <TextBlock Text="{Binding BenchmarkText}" FontFamily="Consolas, Cascadia Mono" FontSize="11.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Ping test" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="Four ICMP echoes to 1.1.1.1. For a continuous graph and bufferbloat grade, open the Network page." Style="{StaticResource BodyTextStyle}" FontSize="12" Margin="0,4,0,10" />
+                            <Button Content="{Binding PingButtonLabel}" Style="{StaticResource GhostButtonStyle}" Command="{Binding PingTestCommand}" HorizontalAlignment="Left" MinWidth="120" />
+                            <TextBlock Text="{Binding PingTestText}" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Backups + recent -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <DockPanel LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="Registry backups" Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock Text="{Binding BackupCountText}" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Button DockPanel.Dock="Right" Content="Refresh" Style="{StaticResource GhostButtonStyle}" Command="{Binding RefreshCommand}" VerticalAlignment="Top" />
+                            </DockPanel>
+
+                            <ItemsControl ItemsSource="{Binding Backups}" Margin="0,12,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource BgInset}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+                                                CornerRadius="6" Padding="10,8" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                        <TextBlock Text="{Binding TimestampText}" FontSize="10.5" Foreground="{StaticResource TextSecondary}" />
+                                                        <TextBlock Text="  ·  " FontSize="10.5" Foreground="{StaticResource TextMuted}" />
+                                                        <TextBlock Text="{Binding KindText}" FontSize="10.5" Foreground="{StaticResource TextMuted}" />
+                                                        <TextBlock Text="  ·  " FontSize="10.5" Foreground="{StaticResource TextMuted}" />
+                                                        <TextBlock Text="{Binding SizeText}" FontSize="10.5" Foreground="{StaticResource TextMuted}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Restore" Style="{StaticResource GhostButtonStyle}" Padding="10,5" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                        Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="No registry backups yet. They appear here after a daily restore-point limit is reached." Style="{StaticResource BodyTextStyle}" FontSize="12"
+                                       Visibility="{Binding HasBackups, Converter={StaticResource InverseBoolToVis}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Activity log" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="Latest 20 actions from changes.jsonl." Style="{StaticResource BodyTextStyle}" FontSize="12" Margin="0,4,0,12" />
+                            <ItemsControl ItemsSource="{Binding RecentChanges}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="18" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Marker}" FontSize="11" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <DockPanel LastChildFill="True">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" FontSize="10.5" Foreground="{StaticResource TextMuted}" Margin="8,0,0,0" />
+                                                    <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Action}" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                                <TextBlock Text="{Binding Message}" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="No activity yet." Style="{StaticResource BodyTextStyle}" FontSize="12"
+                                       Visibility="{Binding HasNoRecentChanges, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,146 @@
+<UserControl x:Class="AuroraTweaks.Views.NetworkPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:AuroraTweaks.Controls"
+             xmlns:views="clr-namespace:AuroraTweaks.Views"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="1200">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="28,22,28,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitleStyle}" MaxWidth="760" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Create restore point" Style="{StaticResource PrimaryButtonStyle}"
+                    Command="{Binding CreateRestorePointCommand}" VerticalAlignment="Top" Margin="16,4,0,0" />
+        </Grid>
+
+        <!-- Ping Wall -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="28,16,28,0" Padding="16,14">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Ping Wall" Style="{StaticResource SectionTitleStyle}" FontSize="16" />
+                        <TextBlock Text="{Binding Ping.StatusText}" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBox Style="{StaticResource SearchTextBoxStyle}" Width="170" Height="34"
+                                 Text="{Binding Ping.UserHost, UpdateSourceTrigger=PropertyChanged}" ToolTip="Host name or IP address to add" />
+                        <Button Content="Add" Style="{StaticResource GhostButtonStyle}" Command="{Binding Ping.AddTargetCommand}" Margin="6,0,0,0" />
+                        <Button Content="{Binding Ping.PollButtonLabel}" Style="{StaticResource GhostButtonStyle}" Command="{Binding Ping.TogglePollingCommand}" Margin="6,0,0,0" MinWidth="64" />
+                        <Button Content="{Binding Ping.BufferbloatButtonLabel}" Style="{StaticResource GhostButtonStyle}" Command="{Binding Ping.BufferbloatCommand}" Margin="6,0,0,0" />
+                        <Button Content="{Binding AdapterEditor.ToggleLabel}" Style="{StaticResource GhostButtonStyle}" Command="{Binding AdapterEditor.ToggleCommand}" Margin="6,0,0,0" />
+                    </WrapPanel>
+                </Grid>
+
+                <!-- Targets (capped height so the tweak catalog stays reachable at small window sizes) -->
+                <ScrollViewer Margin="0,12,0,0" MaxHeight="230" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ItemsControl ItemsSource="{Binding Ping.Targets}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource BgInset}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+                                    CornerRadius="6" Padding="12,10" Width="286" Margin="0,0,10,10">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="True">
+                                        <Button DockPanel.Dock="Right" Content="×" Style="{StaticResource GhostButtonStyle}" Padding="7,1" MinWidth="0"
+                                                Command="{Binding DataContext.Ping.RemoveTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" ToolTip="Remove this target"
+                                                Visibility="{Binding IsRemovable, Converter={StaticResource BoolToVis}}" />
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                                            <TextBlock Text="{Binding Host}" FontSize="10.5" Foreground="{StaticResource TextMuted}" Margin="7,1,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="110" ToolTip="{Binding Host}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding RttText}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,4,0,2" />
+                                    <controls:Sparkline Values="{Binding History}" Stroke="{StaticResource TextPrimary}" Height="42" Capacity="60" />
+                                    <TextBlock Text="{Binding StatsText}" FontSize="10.5" Foreground="{StaticResource TextSecondary}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <TextBlock Text="p95 " FontSize="10.5" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock Text="{Binding P95Text}" FontSize="10.5" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Text="  ·  loss " FontSize="10.5" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock Text="{Binding LossText}" FontSize="10.5" Foreground="{StaticResource TextSecondary}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Bufferbloat result -->
+                <Grid Margin="0,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="44" Height="44" CornerRadius="22" BorderBrush="{StaticResource TextPrimary}" BorderThickness="1.5"
+                            Background="{StaticResource BgElevated}" Margin="0,0,12,0" VerticalAlignment="Top"
+                            Visibility="{Binding Ping.HasBufferbloatGrade, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding Ping.BufferbloatGrade}" FontSize="21" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="BUFFERBLOAT UNDER LOAD" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                        <TextBlock Text="{Binding Ping.BufferbloatText}" FontSize="11.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Adapter advanced-properties editor (collapsible) -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="28,10,28,0" Padding="16,12"
+                Visibility="{Binding AdapterEditor.IsOpen, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Network adapter advanced properties" Style="{StaticResource SectionTitleStyle}" FontSize="14" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding AdapterEditor.StatusText}" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="520" ToolTip="{Binding AdapterEditor.StatusText}" />
+                </Grid>
+                <WrapPanel Margin="0,8,0,0">
+                    <ComboBox ItemsSource="{Binding AdapterEditor.Adapters}" SelectedItem="{Binding AdapterEditor.SelectedAdapter, Mode=TwoWay}"
+                              DisplayMemberPath="DisplayName" Width="320" Height="34" Foreground="{StaticResource TextPrimary}" Background="{StaticResource BgElevated}"
+                              ToolTip="Network adapter" />
+                    <ComboBox ItemsSource="{Binding AdapterEditor.Properties}" SelectedItem="{Binding AdapterEditor.SelectedProperty, Mode=TwoWay}"
+                              DisplayMemberPath="DisplayName" Width="310" Height="34" Margin="8,0,0,0" Foreground="{StaticResource TextPrimary}" Background="{StaticResource BgElevated}"
+                              ToolTip="Advanced property" />
+                    <TextBox Style="{StaticResource SearchTextBoxStyle}" Width="180" Height="34" Margin="8,0,0,0"
+                             Text="{Binding AdapterEditor.NewValue, UpdateSourceTrigger=PropertyChanged}" ToolTip="New registry or display value" />
+                    <Button Content="Reset" Style="{StaticResource GhostButtonStyle}" Command="{Binding AdapterEditor.ResetValueCommand}" Margin="6,0,0,0" />
+                    <Button Content="Apply" Style="{StaticResource GhostButtonStyle}" Command="{Binding AdapterEditor.ApplyCommand}" Margin="6,0,0,0" />
+                    <Button Content="Refresh" Style="{StaticResource GhostButtonStyle}" Command="{Binding AdapterEditor.RefreshCommand}" Margin="6,0,0,0" />
+                </WrapPanel>
+                <TextBlock Text="{Binding AdapterEditor.CurrentInfo}" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding AdapterEditor.AllowedInfo}" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Network tweaks (header hidden because this page draws its own) -->
+        <views:TweakCatalogView Grid.Row="3" DataContext="{Binding Tweaks}" ShowHeader="False" />
+    </Grid>
+</UserControl>

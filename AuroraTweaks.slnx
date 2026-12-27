@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AuroraTweaks.Core/AuroraTweaks.Core.csproj" />
+  <Project Path="AuroraTweaks/AuroraTweaks.csproj" />
+  <Project Path="AuroraTweaks.Tests/AuroraTweaks.Tests.csproj" />
+</Solution>

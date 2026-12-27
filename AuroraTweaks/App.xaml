@@ -1,0 +1,47 @@
+<Application x:Class="AuroraTweaks.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:AuroraTweaks.ViewModels"
+             xmlns:views="clr-namespace:AuroraTweaks.Views"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+                <ResourceDictionary Source="Themes/AuroraTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <infra:InverseBooleanToVisibilityConverter xmlns:infra="clr-namespace:AuroraTweaks.Infrastructure" x:Key="InverseBoolToVis" />
+            <infra:NotEmptyToVisibilityConverter xmlns:infra="clr-namespace:AuroraTweaks.Infrastructure" x:Key="NotEmptyToVis" />
+            <infra:EmptyToVisibilityConverter xmlns:infra="clr-namespace:AuroraTweaks.Infrastructure" x:Key="EmptyToVis" />
+
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                <views:DashboardPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OptimizeViewModel}">
+                <views:OptimizePage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GamingViewModel}">
+                <views:GamingPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NetworkViewModel}">
+                <views:NetworkPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PowerViewModel}">
+                <views:PowerPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DebloatViewModel}">
+                <views:DebloatPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ToolsViewModel}">
+                <views:ToolsPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsPage />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

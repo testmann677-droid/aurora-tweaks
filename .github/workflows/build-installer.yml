@@ -1,0 +1,105 @@
+name: Build installer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run tests
+        shell: pwsh
+        run: dotnet test AuroraTweaks.Tests/AuroraTweaks.Tests.csproj -c Release --logger 'console;verbosity=normal'
+
+      - name: Publish self-contained app
+        shell: pwsh
+        run: dotnet publish AuroraTweaks/AuroraTweaks.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $candidates = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+            (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'),
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 7\ISCC.exe'),
+            (Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe')
+          )
+          $iscc = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+          $supported = $false
+          if ($iscc) {
+            $version = [version](Get-Item -LiteralPath $iscc).VersionInfo.ProductVersion
+            $supported = $version -ge [version]'6.7'
+            Write-Host "Found Inno Setup $version at $iscc"
+          }
+          if (-not $supported) {
+            Write-Host 'Inno Setup 6.7+ not found. Installing Inno Setup 6.7.1 with Chocolatey...'
+            choco install innosetup --version=6.7.1 -y --no-progress
+            $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+            if (-not (Test-Path -LiteralPath $iscc)) {
+              throw "Inno Setup was installed but ISCC.exe was not found at $iscc"
+            }
+          }
+          ./AuroraTweaks.Installer/build-installer.ps1 -SkipPublish -IsccPath $iscc
+
+      - name: Create checksum file
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = 'AuroraTweaks.Installer/Output/AuroraTweaks-Setup.exe'
+          if (-not (Test-Path -LiteralPath $installer)) { throw "Missing installer: $installer" }
+          $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  AuroraTweaks-Setup.exe" | Out-File -LiteralPath 'SHA256SUMS.txt' -Encoding ascii
+          Get-Content -LiteralPath 'SHA256SUMS.txt'
+          Get-Item -LiteralPath $installer | Select-Object FullName, Length
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuroraTweaks-Setup
+          path: |
+            AuroraTweaks.Installer/Output/AuroraTweaks-Setup.exe
+            SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish release with installer
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Aurora Tweaks 1.0.0
+          make_latest: true
+          draft: false
+          prerelease: false
+          body: |
+            Aurora Tweaks 1.0.0 installer for Windows 10 version 1809 or newer and Windows 11, x64.
+
+            Built from source on a Windows runner by GitHub Actions. The installer uses Inno Setup 6.7+.
+
+            **Download:** `AuroraTweaks-Setup.exe`
+
+            **Checksum:** `SHA256SUMS.txt` (SHA-256 of the installer)
+
+            The installer is not code-signed. Windows SmartScreen may show a warning. Choose **More info** > **Run anyway** only if you trust this file and its checksum.
+
+            The installer asks for administrator rights, offers desktop and Start Menu shortcuts, can launch the app, and can create a System Restore checkpoint. Uninstall keeps backups and revert records in `%localappdata%\AuroraTweaks`.
+          files: |
+            AuroraTweaks.Installer/Output/AuroraTweaks-Setup.exe
+            SHA256SUMS.txt
