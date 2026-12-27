@@ -97,9 +97,15 @@ if ($versionText -and $versionText -match '^(\d+)\.(\d+)') {
 }
 
 Write-Host "Compiling installer with: $IsccPath"
-& $IsccPath "/DMyAppSource=$publishDir" $issFile
-if ($LASTEXITCODE -ne 0) {
-    throw "ISCC failed with exit code $LASTEXITCODE."
+$previousErrorAction = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$isccOutput = & $IsccPath "/DMyAppSource=$publishDir" $issFile 2>&1 | ForEach-Object { "$_" }
+$isccExit = $LASTEXITCODE
+$ErrorActionPreference = $previousErrorAction
+$isccOutput | ForEach-Object { Write-Host $_ }
+if ($isccExit -ne 0) {
+    $tail = ($isccOutput | Select-Object -Last 8) -join " | "
+    throw "ISCC failed with exit code $isccExit. Output: $tail"
 }
 
 $output = Join-Path $installerDir "Output\AuroraTweaks-Setup.exe"
